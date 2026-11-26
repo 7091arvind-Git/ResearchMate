@@ -23,13 +23,7 @@ FALLBACK_EMBEDDING_MODELS = [
     "gemini-embedding-2-preview",
     "gemini-embedding-001"
 ]
-LLM_MODEL = "gemini-flash-latest"
-FALLBACK_LLM_MODELS = [
-    "gemini-flash-latest",
-    "gemini-3.6-flash",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite"
-]
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
 
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 150

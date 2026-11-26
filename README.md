@@ -51,7 +51,7 @@ Final Answer + Sources (Streamlit UI)
 
 - **Python**: Core programming language.
 - **Streamlit**: Clean, interactive web interface.
-- **Google Gemini API**: `gemini-flash-latest` for analysis and `gemini-embedding-2` for embeddings.
+- **Google Gemini API**: The generation model is configured with `GEMINI_MODEL` in `.env` (defaults to `gemini-4-hydrogen`); embeddings use `gemini-embedding-2`.
 - **FAISS**: Local vector database for fast similarity search.
 - **PyMuPDF (`fitz`)**: Fast PDF text extraction preserving page provenance.
 - **python-dotenv**: Environment variable management.
