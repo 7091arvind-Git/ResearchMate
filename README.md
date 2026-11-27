@@ -51,7 +51,7 @@ Final Answer + Sources (Streamlit UI)
 
 - **Python**: Core programming language.
 - **Streamlit**: Clean, interactive web interface.
-- **Groq API**: The generation model is configured with `GROQ_MODEL` in `.env` (defaults to `openai/gpt-oss-120b`); `openai/gpt-oss-20b` and `qwen/qwen3-32b` are rate-limit fallbacks.
+- **Groq API**: The generation model is configured with `GROQ_MODEL` in `.env` (defaults to `openai/gpt-oss-120b`); `openai/gpt-oss-20b` is the fallback for rate limits and temporary model outages (HTTP 429/503).
 - **Sentence Transformers**: Local `all-MiniLM-L6-v2` embeddings; the model downloads on first use and then runs locally.
 - **FAISS**: Local vector database for fast similarity search.
 - **PyMuPDF (`fitz`)**: Fast PDF text extraction preserving page provenance.

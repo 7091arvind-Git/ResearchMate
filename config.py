@@ -19,7 +19,7 @@ def get_api_key():
 
 GROQ_API_KEY = get_api_key()
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-GROQ_FALLBACK_MODELS = ["openai/gpt-oss-20b", "qwen/qwen3-32b"]
+GROQ_FALLBACK_MODELS = ["openai/gpt-oss-20b"]
 EMBEDDING_MODEL = os.getenv(
     "EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
 )

@@ -1,4 +1,4 @@
-from groq import Groq, RateLimitError
+from groq import APIStatusError, Groq
 
 import config
 from utils.prompts import ANALYST_PROMPT_TEMPLATE, REVISION_PROMPT_TEMPLATE
@@ -13,7 +13,7 @@ def generate_llm_response(prompt):
         model for model in config.GROQ_FALLBACK_MODELS
         if model != config.GROQ_MODEL
     ]
-    last_rate_limit_error = None
+    last_retryable_error = None
 
     for model_name in model_names:
         try:
@@ -23,12 +23,14 @@ def generate_llm_response(prompt):
                 temperature=0.2,
             )
             return response.choices[0].message.content.strip()
-        except RateLimitError as error:
-            last_rate_limit_error = error
+        except APIStatusError as error:
+            if error.status_code not in (429, 503):
+                raise
+            last_retryable_error = error
 
     raise RuntimeError(
-        f"Groq rate-limited all configured models: {', '.join(model_names)}."
-    ) from last_rate_limit_error
+        f"Groq rate-limited or unavailable for all configured models: {', '.join(model_names)}."
+    ) from last_retryable_error
 
 def format_context(chunks):
     if isinstance(chunks, str):
