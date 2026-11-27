@@ -97,8 +97,8 @@ research-paper-analyzer/
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/7091arvind-Git/research-paper-analyzer.git
-cd research-paper-analyzer
+git clone https://github.com/7091arvind-Git/ResearchMate.git
+cd ResearchMate
 ```
 
 ### 2. Install Dependencies
@@ -136,11 +136,23 @@ Invalid uploads and requests return an appropriate HTTP error. Chat and summary 
 
 ---
 
-## Deployment Configuration
+## Deploy to Render
 
-The FastAPI backend reads `GROQ_API_KEY` from the process environment; `python-dotenv` loads it from `.env` for local development. Set `GROQ_API_KEY` as an environment variable in your hosting platform, and do not commit `.env`.
+The repository includes a [`render.yaml`](render.yaml) Blueprint for a free Python web service.
 
-Uploaded PDFs are stored in `data/uploads/`. The indexed vector stores and document IDs are held in the FastAPI process memory, so they are lost when the process restarts. For this version, run a single worker; durable or multi-worker deployment needs shared persistent storage for the indexes.
+1. In the [Render Dashboard](https://dashboard.render.com/), choose **New → Blueprint**.
+2. Connect `7091arvind-Git/ResearchMate` and select the `main` branch.
+3. When prompted, enter `GROQ_API_KEY` directly in Render. Do not commit the key or paste it into source files.
+4. Create the Blueprint and monitor the deploy logs. Render checks `/api/health`; when the deploy succeeds, open the service's `onrender.com` URL.
+
+The Blueprint pins Python `3.11.11`, installs `requirements.txt`, and starts FastAPI with Render's `$PORT`.
+
+### Free plan limitations
+
+- Render spins down a free web service after 15 minutes without traffic; waking it can take about a minute.
+- Free services have ephemeral storage. Uploaded PDFs are lost on restart, redeploy, or spin-down.
+- Document indexes and IDs are held in process memory and are lost whenever the service restarts. Run one worker and re-upload papers after a restart.
+- The app downloads and loads a local sentence-transformer model. The free instance may not have enough memory for model loading or indexing; if deployment crashes or gets terminated, upgrade to a higher-memory plan.
 
 ---
 
