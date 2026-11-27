@@ -4,12 +4,13 @@
 
 Upload a scientific paper, explore its key sections, and ask questions with answers linked to relevant passages.
 
-[![Live demo](https://img.shields.io/badge/Live%20demo-Render-46E3B7?logo=render&logoColor=white)](https://researchmate-01a8.onrender.com)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**[Open the live app](https://researchmate-01a8.onrender.com)** · [API documentation](https://researchmate-01a8.onrender.com/docs) · [Service health](https://researchmate-01a8.onrender.com/health)
+## Live deployment
+
+**[Launch ResearchMate](https://researchmate-01a8.onrender.com)** · [API documentation](https://researchmate-01a8.onrender.com/docs) · [Service health](https://researchmate-01a8.onrender.com/health)
 
 ## What it does
 
@@ -67,12 +68,7 @@ Chat and summary requests require `GROQ_API_KEY`. The frontend and API are serve
 
 ## Deployment
 
-The app is deployed on Render: **[researchmate-01a8.onrender.com](https://researchmate-01a8.onrender.com)**. The repository includes a [`render.yaml`](render.yaml) Blueprint. Configure `GROQ_API_KEY` in the Render service environment; never commit the key.
-
-### Render Free plan
-
-- The service may sleep when idle, so the first request can take longer while it wakes.
-- Uploaded PDFs and document indexes are temporary and are cleared when the service restarts, redeploys, or spins down. Upload your paper again if that happens.
+The repository includes a [`render.yaml`](render.yaml) Blueprint for Render. Configure `GROQ_API_KEY` in the service environment and never commit the key. Uploaded PDFs and in-memory document indexes do not persist across service restarts.
 
 ## Project structure
 
