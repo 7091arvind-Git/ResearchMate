@@ -2,8 +2,8 @@ import numpy as np
 from rag.embeddings import get_embedding
 from config import TOP_K
 
-def retrieve_documents(question, vector_store, client=None, api_key=None, top_k=TOP_K):
-    question_embedding = get_embedding(question, client=client, api_key=api_key)
+def retrieve_documents(question, vector_store, top_k=TOP_K):
+    question_embedding = get_embedding(question)
     query_vector = np.array([question_embedding], dtype=np.float32)
     index = vector_store["index"]
     chunks = vector_store["chunks"]

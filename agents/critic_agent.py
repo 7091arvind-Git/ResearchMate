@@ -1,19 +1,16 @@
 import json
-import config
-from rag.embeddings import get_client
 from utils.prompts import CRITIC_PROMPT_TEMPLATE
 from agents.analyst_agent import format_context, generate_llm_response
 
-def critic_answer(question, answer, chunks, client=None, api_key=None):
-    if client is None:
-        client = get_client(api_key)
+
+def critic_answer(question, answer, chunks):
     context = format_context(chunks)
     prompt = CRITIC_PROMPT_TEMPLATE.format(
         context=context,
         question=question,
         answer=answer
     )
-    raw_text = generate_llm_response(client, prompt)
+    raw_text = generate_llm_response(prompt)
     try:
         clean_text = raw_text
         if "```json" in clean_text:

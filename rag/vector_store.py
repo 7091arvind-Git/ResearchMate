@@ -5,9 +5,9 @@ import faiss
 from rag.embeddings import get_embeddings_batch
 from config import FAISS_INDEX_DIR
 
-def create_vector_store(chunks, client=None, api_key=None):
+def create_vector_store(chunks):
     texts = [chunk["text"] for chunk in chunks]
-    embeddings = get_embeddings_batch(texts, client=client, api_key=api_key)
+    embeddings = get_embeddings_batch(texts)
     embeddings_array = np.array(embeddings, dtype=np.float32)
     dimension = embeddings_array.shape[1]
     index = faiss.IndexFlatL2(dimension)

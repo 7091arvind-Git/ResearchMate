@@ -9,7 +9,7 @@ ResearchMate is a simple, Python-based Agentic Retrieval-Augmented Generation (R
 
 Instead of relying on a single LLM prompt, ResearchMate uses an agentic workflow:
 1. **Retriever Agent**: Finds relevant sections from the paper using FAISS vector search.
-2. **Research Analyst Agent**: Generates an answer strictly from the retrieved context using Google Gemini.
+2. **Research Analyst Agent**: Generates an answer strictly from the retrieved context using Groq.
 3. **Critic Agent**: Verifies whether the answer is supported by the paper and triggers a revision if unsupported claims are found.
 
 ---
@@ -30,7 +30,7 @@ PyMuPDF Text Extraction
         ↓
 Word-Boundary Chunking
         ↓
-Gemini Embeddings
+Local Sentence Transformers Embeddings
         ↓
 FAISS Vector Store
         ↓
@@ -51,7 +51,8 @@ Final Answer + Sources (Streamlit UI)
 
 - **Python**: Core programming language.
 - **Streamlit**: Clean, interactive web interface.
-- **Google Gemini API**: The generation model is configured with `GEMINI_MODEL` in `.env` (defaults to `gemini-4-hydrogen`); embeddings use `gemini-embedding-2`.
+- **Groq API**: The generation model is configured with `GROQ_MODEL` in `.env` (defaults to `openai/gpt-oss-120b`); `openai/gpt-oss-20b` and `qwen/qwen3-32b` are rate-limit fallbacks.
+- **Sentence Transformers**: Local `all-MiniLM-L6-v2` embeddings; the model downloads on first use and then runs locally.
 - **FAISS**: Local vector database for fast similarity search.
 - **PyMuPDF (`fitz`)**: Fast PDF text extraction preserving page provenance.
 - **python-dotenv**: Environment variable management.
@@ -80,7 +81,7 @@ research-paper-analyzer/
 ├── rag/
 │   ├── pdf_loader.py       # Extracts and normalizes text from PDF
 │   ├── text_splitter.py    # Chunks text on clean word boundaries
-│   ├── embeddings.py       # Multi-part batch embedding with Gemini
+│   ├── embeddings.py       # Local Sentence Transformers embeddings
 │   ├── vector_store.py     # FAISS vector indexing
 │   └── retriever.py        # Semantic similarity search
 │
@@ -111,9 +112,10 @@ Create a `.env` file from the example:
 ```bash
 copy .env.example .env
 ```
-Open `.env` and add your Google Gemini API key:
+Open `.env` and add your Groq API key:
 ```ini
-GEMINI_API_KEY=your_gemini_api_key_here
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL=openai/gpt-oss-120b
 ```
 
 ### 4. Run the Application
@@ -128,7 +130,7 @@ Open your browser at `http://localhost:8501`.
 
 The project is deployed on **Streamlit Community Cloud**:
 - **App URL**: [https://research-paper-analyzer7.streamlit.app/](https://research-paper-analyzer7.streamlit.app/)
-- The Gemini API key is configured securely in **Streamlit Secrets** (`GEMINI_API_KEY = "..."`).
+- The Groq API key is configured securely in **Streamlit Secrets** (`GROQ_API_KEY = "..."`).
 - Users of the deployed application can immediately upload papers and ask questions without providing their own API key.
 
 ---

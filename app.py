@@ -15,11 +15,10 @@ importlib.reload(rag.text_splitter)
 importlib.reload(agents.analyst_agent)
 importlib.reload(agents.critic_agent)
 
-from config import GOOGLE_API_KEY, UPLOAD_DIR
+from config import GROQ_API_KEY, UPLOAD_DIR
 from rag.pdf_loader import load_pdf
 from rag.text_splitter import split_text
 from rag.vector_store import create_vector_store
-from rag.embeddings import get_client
 from pipeline import run_agentic_rag, summarize_paper
 
 st.set_page_config(
@@ -49,9 +48,7 @@ with st.sidebar:
     process_button = st.button("Index & Analyze Paper", use_container_width=True, type="primary")
 
     if process_button:
-        if not GOOGLE_API_KEY:
-            st.error("Gemini API key is not configured. Please add GEMINI_API_KEY to Streamlit Secrets.")
-        elif uploaded_file is None:
+        if uploaded_file is None:
             st.error("Please upload a PDF file first.")
         else:
             with st.spinner("Extracting text, chunking, and generating FAISS embeddings..."):
@@ -66,8 +63,7 @@ with st.sidebar:
                         st.error("No text could be extracted from this PDF. It may be empty or scanned.")
                     else:
                         chunks = split_text(pages_data)
-                        client = get_client(GOOGLE_API_KEY)
-                        vector_store = create_vector_store(chunks, client=client)
+                        vector_store = create_vector_store(chunks)
 
                         st.session_state.vector_store = vector_store
                         st.session_state.processed_file_name = uploaded_file.name
@@ -87,7 +83,7 @@ with st.sidebar:
 
 st.title("🔬 ResearchMate: Agentic Literature Intelligence")
 st.markdown("##### *Agentic RAG for Research Paper Analysis*")
-st.markdown("A simple Agentic RAG system that retrieves relevant sections from research papers, analyzes them using Gemini, and verifies the generated answers.")
+st.markdown("A simple Agentic RAG system that retrieves relevant sections from research papers, analyzes them using Groq, and verifies the generated answers.")
 st.divider()
 
 if st.session_state.vector_store is None:
@@ -99,7 +95,7 @@ if st.session_state.vector_store is None:
         st.caption("Uses FAISS to find relevant sections from the research paper.")
     with col2:
         st.markdown("### 🧠 Analyst Synthesis")
-        st.caption("Gemini analyzes the retrieved content and generates the answer.")
+        st.caption("Groq analyzes the retrieved content and generates the answer.")
     with col3:
         st.markdown("### 🛡️ Critic Verification")
         st.caption("Critic Agent checks whether the answer is supported by the paper.")
@@ -124,16 +120,15 @@ else:
             active_query = user_question.strip()
 
     if active_query:
-        if not GOOGLE_API_KEY:
-            st.error("Gemini API key is not configured. Please add GEMINI_API_KEY to Streamlit Secrets.")
+        if not GROQ_API_KEY:
+            st.error("Groq API key is not configured. Add GROQ_API_KEY to your .env file or Streamlit Secrets.")
         else:
             with st.spinner("Coordinating Retriever, Analyst, and Critic agents..."):
                 try:
-                    client = get_client(GOOGLE_API_KEY)
                     if active_query == "SUMMARIZE":
-                        result = summarize_paper(st.session_state.vector_store, client=client)
+                        result = summarize_paper(st.session_state.vector_store)
                     else:
-                        result = run_agentic_rag(active_query, st.session_state.vector_store, client=client)
+                        result = run_agentic_rag(active_query, st.session_state.vector_store)
                     st.session_state.last_result = result
                 except Exception as e:
                     st.error(f"Error during execution: {str(e)}")

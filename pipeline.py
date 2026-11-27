@@ -1,13 +1,10 @@
-from rag.embeddings import get_client
 from agents.retriever_agent import run_retriever_agent
 from agents.analyst_agent import analyze_research, revise_answer
 from agents.critic_agent import critic_answer
 
-def run_agentic_rag(question, vector_store, client=None, api_key=None):
-    if client is None:
-        client = get_client(api_key)
-    
-    chunks = run_retriever_agent(question, vector_store, client=client, api_key=api_key)
+
+def run_agentic_rag(question, vector_store):
+    chunks = run_retriever_agent(question, vector_store)
     
     if not chunks:
         return {
@@ -19,9 +16,9 @@ def run_agentic_rag(question, vector_store, client=None, api_key=None):
             "initial_answer": ""
         }
     
-    initial_answer = analyze_research(question, chunks, client=client, api_key=api_key)
-    
-    critic_result = critic_answer(question, initial_answer, chunks, client=client, api_key=api_key)
+    initial_answer = analyze_research(question, chunks)
+
+    critic_result = critic_answer(question, initial_answer, chunks)
     status = critic_result.get("status", "SUPPORTED")
     feedback = critic_result.get("feedback", "")
     
@@ -29,7 +26,7 @@ def run_agentic_rag(question, vector_store, client=None, api_key=None):
     revised = False
     
     if status == "NEEDS_REVISION":
-        final_answer = revise_answer(question, chunks, initial_answer, feedback, client=client, api_key=api_key)
+        final_answer = revise_answer(question, chunks, initial_answer, feedback)
         revised = True
         
     return {
@@ -41,6 +38,6 @@ def run_agentic_rag(question, vector_store, client=None, api_key=None):
         "initial_answer": initial_answer
     }
 
-def summarize_paper(vector_store, client=None, api_key=None):
+def summarize_paper(vector_store):
     summary_question = "Provide a comprehensive summary of the research paper covering the research problem, methodology, dataset, main results, limitations, and future work."
-    return run_agentic_rag(summary_question, vector_store, client=client, api_key=api_key)
+    return run_agentic_rag(summary_question, vector_store)

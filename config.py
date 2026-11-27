@@ -3,27 +3,26 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 def get_api_key():
     try:
         import streamlit as st
-        if "GEMINI_API_KEY" in st.secrets:
-            return st.secrets["GEMINI_API_KEY"]
-        if "GOOGLE_API_KEY" in st.secrets:
-            return st.secrets["GOOGLE_API_KEY"]
-    except Exception:
-        pass
-    return os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY", "")
+        from streamlit.errors import StreamlitSecretNotFoundError
+    except ImportError:
+        return os.getenv("GROQ_API_KEY", "")
 
-GOOGLE_API_KEY = get_api_key()
-GEMINI_API_KEY = GOOGLE_API_KEY
+    try:
+        return st.secrets["GROQ_API_KEY"]
+    except (KeyError, StreamlitSecretNotFoundError):
+        return os.getenv("GROQ_API_KEY", "")
 
-EMBEDDING_MODEL = "gemini-embedding-2"
-FALLBACK_EMBEDDING_MODELS = [
-    "gemini-embedding-2",
-    "gemini-embedding-2-preview",
-    "gemini-embedding-001"
-]
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
+
+GROQ_API_KEY = get_api_key()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_FALLBACK_MODELS = ["openai/gpt-oss-20b", "qwen/qwen3-32b"]
+EMBEDDING_MODEL = os.getenv(
+    "EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
+)
 
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 150
