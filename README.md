@@ -5,7 +5,7 @@
 ResearchMate is an agentic Retrieval-Augmented Generation (RAG) application for analyzing scientific research papers. The FastAPI backend serves a same-origin web interface and REST API.
 
 Instead of relying on a single LLM prompt, ResearchMate uses an agentic workflow:
-1. **Retriever Agent**: Finds relevant sections from the paper using FAISS vector search.
+1. **Retriever Agent**: Ranks paper sections by keyword relevance using BM25.
 2. **Research Analyst Agent**: Generates an answer strictly from the retrieved context using Groq.
 3. **Critic Agent**: Verifies whether the answer is supported by the paper and triggers a revision if unsupported claims are found.
 
@@ -26,9 +26,7 @@ PyMuPDF Text Extraction
         ↓
 Word-Boundary Chunking
         ↓
-Local Sentence Transformers Embeddings
-        ↓
-FAISS Vector Store
+Lightweight BM25 Index
         ↓
 User Question
         ↓
@@ -49,8 +47,7 @@ Final Answer + Sources (FastAPI web interface)
 - **FastAPI**: REST API and same-origin static web interface.
 - **Frontend**: Vanilla JavaScript, responsive CSS, Tailwind CSS CDN, and Inter.
 - **Groq API**: The generation model is configured with `GROQ_MODEL` in `.env` (defaults to `openai/gpt-oss-120b`); `openai/gpt-oss-20b` is the fallback for rate limits and temporary model outages (HTTP 429/503).
-- **Sentence Transformers**: Local `all-MiniLM-L6-v2` embeddings; the model downloads on first use and then runs locally.
-- **FAISS**: Local vector database for fast similarity search.
+- **BM25**: Lightweight keyword ranking indexes extracted chunks without downloading a local embedding model.
 - **PyMuPDF (`fitz`)**: Fast PDF text extraction preserving page provenance.
 - **python-dotenv**: Environment variable management.
 
@@ -80,9 +77,8 @@ research-paper-analyzer/
 ├── rag/
 │   ├── pdf_loader.py       # Extracts and normalizes text from PDF
 │   ├── text_splitter.py    # Chunks text on clean word boundaries
-│   ├── embeddings.py       # Local Sentence Transformers embeddings
-│   ├── vector_store.py     # FAISS vector indexing
-│   └── retriever.py        # Semantic similarity search
+│   ├── vector_store.py     # Lightweight BM25 index
+│   └── retriever.py        # BM25 keyword ranking
 │
 ├── utils/
 │   └── prompts.py          # Prompt templates for agents
@@ -152,7 +148,7 @@ The Blueprint pins Python `3.11.11`, installs `requirements.txt`, and starts Fas
 - Render spins down a free web service after 15 minutes without traffic; waking it can take about a minute.
 - Free services have ephemeral storage. Uploaded PDFs are lost on restart, redeploy, or spin-down.
 - Document indexes and IDs are held in process memory and are lost whenever the service restarts. Run one worker and re-upload papers after a restart.
-- The app downloads and loads a local sentence-transformer model. The free instance may not have enough memory for model loading or indexing; if deployment crashes or gets terminated, upgrade to a higher-memory plan.
+- BM25 indexing is lightweight and does not download or load a local embedding model.
 
 ---
 

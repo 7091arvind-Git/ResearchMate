@@ -656,7 +656,7 @@
               <h2 class="rail-title">How it works</h2>
               <div class="workflow-step">
                 <span class="workflow-number">01</span>
-                <div><h3>Index the paper</h3><p>Text is extracted and prepared for semantic search.</p></div>
+                <div><h3>Index the paper</h3>                <p>Text is extracted and indexed by keyword relevance.</p></div>
               </div>
               <div class="workflow-step">
                 <span class="workflow-number">02</span>
@@ -757,12 +757,19 @@
         }, 4800);
       }
 
-      async function requestJson(path, options = {}) {
+      async function requestJson(path, options = {}, timeoutMs = 120000) {
         let response;
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
         try {
-          response = await fetch(path, options);
-        } catch (_) {
+          response = await fetch(path, { ...options, signal: controller.signal });
+        } catch (error) {
+          if (error.name === "AbortError") {
+            throw new Error("The request timed out. Try again with a smaller PDF.");
+          }
           throw new Error("Could not reach the API. Check that the server is running and try again.");
+        } finally {
+          window.clearTimeout(timeoutId);
         }
         let data;
         try {
@@ -1080,7 +1087,7 @@
           if (typeof source.score === "number") {
             const score = document.createElement("span");
             score.className = "source-score";
-            score.textContent = `Distance ${source.score.toFixed(3)}`;
+            score.textContent = `Match ${source.score.toFixed(3)}`;
             summary.append(score);
           }
           const text = document.createElement("p");

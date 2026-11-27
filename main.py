@@ -180,6 +180,12 @@ async def process_paper(file: UploadFile = File(...)) -> ProcessResponse:
             )
 
         chunks = await run_in_threadpool(split_text, pages_data)
+        logger.info(
+            "Building search index for document %s (%d pages, %d chunks)",
+            document_id,
+            len(pages_data),
+            len(chunks),
+        )
         try:
             vector_store = await run_in_threadpool(create_vector_store, chunks)
         except Exception as error:
@@ -198,6 +204,7 @@ async def process_paper(file: UploadFile = File(...)) -> ProcessResponse:
                 "vector_store": vector_store,
             }
 
+        logger.info("Indexed document %s successfully", document_id)
         return ProcessResponse(
             document_id=document_id,
             filename=filename,
