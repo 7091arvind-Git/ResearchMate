@@ -1,21 +1,35 @@
 # ResearchMate
 
-ResearchMate helps you explore scientific papers. Upload a PDF, ask questions, and get answers grounded in the paper with cited passages.
+### Research paper analysis, grounded in the source.
 
-**Live app:** [researchmate-01a8.onrender.com](https://researchmate-01a8.onrender.com)
+Upload a scientific paper, explore its key sections, and ask questions with answers linked to relevant passages.
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-Render-46E3B7?logo=render&logoColor=white)](https://researchmate-01a8.onrender.com)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**[Open the live app](https://researchmate-01a8.onrender.com)** · [API documentation](https://researchmate-01a8.onrender.com/docs) · [Service health](https://researchmate-01a8.onrender.com/health)
+
+## What it does
+
+- Accepts PDF research papers and extracts text with page references.
+- Finds relevant passages using lightweight BM25 keyword search.
+- Uses Groq to answer questions and summarize papers from retrieved passages.
+- Reviews generated answers for support in the paper and provides source passages.
+
+> BM25 matches words in the question to words in the paper. It may miss relevant passages that use different terms or synonyms. Always verify important findings against the original paper.
 
 ## How it works
 
-1. Extracts text and page numbers from a PDF.
-2. Splits the text into sections and ranks relevant sections with BM25 keyword search.
-3. Uses Groq to draft an answer from those sections.
-4. Reviews the answer for support in the paper and revises it when needed.
-
-BM25 is lightweight keyword search; it may not find relevant passages that use different words or synonyms.
+1. **Upload:** PyMuPDF extracts text and page numbers from the PDF.
+2. **Index:** The text is split into chunks and ranked with BM25.
+3. **Analyze:** The retriever supplies relevant chunks to the Groq-powered analyst.
+4. **Review:** A critic checks the answer against the retrieved evidence.
 
 ## Run locally
 
-You need Python 3.11 and a Groq API key.
+**Requirements:** Python 3.11 and a [Groq API key](https://console.groq.com/keys).
 
 ```powershell
 git clone https://github.com/7091arvind-Git/ResearchMate.git
@@ -32,39 +46,44 @@ Add your key to `.env`:
 GROQ_API_KEY=your_groq_api_key
 ```
 
-Start the app from the project directory:
+Start the server:
 
 ```powershell
 uvicorn main:app --reload
 ```
 
-Open [http://localhost:8000](http://localhost:8000). Interactive API docs are at [http://localhost:8000/docs](http://localhost:8000/docs).
+Visit [localhost:8000](http://localhost:8000) to use the app, or [localhost:8000/docs](http://localhost:8000/docs) for the interactive API reference.
 
-## API
+## API reference
 
-| Endpoint | Purpose |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Check service availability |
+| `POST` | `/api/process` | Upload a PDF in the multipart `file` field |
+| `POST` | `/api/chat` | Ask a question using `document_id` and `question` |
+| `POST` | `/api/summarize` | Summarize a paper using `document_id` |
+
+Chat and summary requests require `GROQ_API_KEY`. The frontend and API are served from the same origin.
+
+## Deployment
+
+The app is deployed on Render: **[researchmate-01a8.onrender.com](https://researchmate-01a8.onrender.com)**. The repository includes a [`render.yaml`](render.yaml) Blueprint. Configure `GROQ_API_KEY` in the Render service environment; never commit the key.
+
+### Render Free plan
+
+- The service may sleep when idle, so the first request can take longer while it wakes.
+- Uploaded PDFs and document indexes are temporary and are cleared when the service restarts, redeploys, or spins down. Upload your paper again if that happens.
+
+## Project structure
+
+| Path | Description |
 | --- | --- |
-| `GET /health` | Check that the service is running |
-| `POST /api/process` | Upload a PDF using the multipart field `file` |
-| `POST /api/chat` | Ask a question with `document_id` and `question` |
-| `POST /api/summarize` | Summarize a paper using `document_id` |
-
-Chat and summary endpoints require `GROQ_API_KEY`. The app serves the frontend and API from the same origin.
-
-## Deploy
-
-The project includes a [`render.yaml`](render.yaml) Blueprint for Render. Set `GROQ_API_KEY` in the Render environment settings; do not commit it to the repository.
-
-On Render's Free plan, the service may take a little time to wake after inactivity. Uploaded files and in-memory document indexes are temporary, so re-upload papers after a restart, redeploy, or spin-down.
-
-## Project layout
-
-- `main.py` — FastAPI app and API endpoints
-- `static/index.html` — web interface
-- `agents/` — retrieval, answer, and review agents
-- `rag/` — PDF extraction, chunking, and BM25 search
-- `config.py` — environment and application settings
+| `main.py` | FastAPI application and endpoints |
+| `static/index.html` | Web interface |
+| `agents/` | Retrieval, analysis, and review agents |
+| `rag/` | PDF extraction, text chunking, and BM25 search |
+| `config.py` | Application and environment configuration |
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
