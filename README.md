@@ -143,7 +143,7 @@ The repository includes a [`render.yaml`](render.yaml) Blueprint for a free Pyth
 1. In the [Render Dashboard](https://dashboard.render.com/), choose **New → Blueprint**.
 2. Connect `7091arvind-Git/ResearchMate` and select the `main` branch.
 3. When prompted, enter `GROQ_API_KEY` directly in Render. Do not commit the key or paste it into source files.
-4. Create the Blueprint and monitor the deploy logs. Render checks `/api/health`; when the deploy succeeds, open the service's `onrender.com` URL.
+4. Create the Blueprint and monitor the deploy logs. Render checks `/health`; when the deploy succeeds, open the service's `onrender.com` URL.
 
 The Blueprint pins Python `3.11.11`, installs `requirements.txt`, and starts FastAPI with Render's `$PORT`.
 

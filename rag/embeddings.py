@@ -1,12 +1,12 @@
 from functools import lru_cache
 
-from sentence_transformers import SentenceTransformer
-
 import config
 
 
 @lru_cache(maxsize=1)
 def _get_model():
+    from sentence_transformers import SentenceTransformer
+
     return SentenceTransformer(config.EMBEDDING_MODEL)
 
 

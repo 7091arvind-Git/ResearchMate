@@ -1,8 +1,10 @@
-import numpy as np
-from rag.embeddings import get_embedding
 from config import TOP_K
 
 def retrieve_documents(question, vector_store, top_k=TOP_K):
+    import numpy as np
+
+    from rag.embeddings import get_embedding
+
     question_embedding = get_embedding(question)
     query_vector = np.array([question_embedding], dtype=np.float32)
     index = vector_store["index"]

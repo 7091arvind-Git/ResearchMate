@@ -1,14 +1,23 @@
-from groq import APIStatusError, Groq
+from functools import lru_cache
 
 import config
 from utils.prompts import ANALYST_PROMPT_TEMPLATE, REVISION_PROMPT_TEMPLATE
 
 
+@lru_cache(maxsize=1)
+def _get_groq_client():
+    from groq import Groq
+
+    return Groq(api_key=config.GROQ_API_KEY)
+
+
 def generate_llm_response(prompt):
+    from groq import APIStatusError
+
     if not config.GROQ_API_KEY:
         raise RuntimeError("GROQ_API_KEY is not configured.")
 
-    client = Groq(api_key=config.GROQ_API_KEY)
+    client = _get_groq_client()
     model_names = [config.GROQ_MODEL] + [
         model for model in config.GROQ_FALLBACK_MODELS
         if model != config.GROQ_MODEL

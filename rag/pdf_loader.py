@@ -1,5 +1,4 @@
 import re
-import pymupdf
 
 def clean_text(raw_text):
     text = re.sub(r'(\w+)-\n(\w+)', r'\1\2', raw_text)
@@ -14,6 +13,8 @@ def clean_text(raw_text):
     return text.strip()
 
 def load_pdf(file_path):
+    import pymupdf
+
     doc = pymupdf.open(file_path)
     pages_data = []
     for page_num in range(len(doc)):

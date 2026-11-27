@@ -1,11 +1,13 @@
 import os
 import json
-import numpy as np
-import faiss
-from rag.embeddings import get_embeddings_batch
 from config import FAISS_INDEX_DIR
 
 def create_vector_store(chunks):
+    import faiss
+    import numpy as np
+
+    from rag.embeddings import get_embeddings_batch
+
     texts = [chunk["text"] for chunk in chunks]
     embeddings = get_embeddings_batch(texts)
     embeddings_array = np.array(embeddings, dtype=np.float32)
@@ -18,6 +20,8 @@ def create_vector_store(chunks):
     }
 
 def save_vector_store(vector_store, folder_path=FAISS_INDEX_DIR):
+    import faiss
+
     os.makedirs(folder_path, exist_ok=True)
     index_file = os.path.join(folder_path, "index.faiss")
     chunks_file = os.path.join(folder_path, "chunks.json")
@@ -30,6 +34,8 @@ def load_vector_store(folder_path=FAISS_INDEX_DIR):
     chunks_file = os.path.join(folder_path, "chunks.json")
     if not os.path.exists(index_file) or not os.path.exists(chunks_file):
         return None
+    import faiss
+
     index = faiss.read_index(index_file)
     with open(chunks_file, "r", encoding="utf-8") as f:
         chunks = json.load(f)

@@ -1,5 +1,6 @@
 import logging
 import shutil
+from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 from typing import Any, BinaryIO, Optional
@@ -10,23 +11,15 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-import pymupdf
-
-import config
-from config import UPLOAD_DIR
-from pipeline import run_agentic_rag, summarize_paper
-from rag.pdf_loader import load_pdf
-from rag.text_splitter import split_text
-from rag.vector_store import create_vector_store
-
-logger = logging.getLogger(__name__)
-STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(
     title="ResearchMate API",
     description="Analyze research papers with the ResearchMate agentic RAG pipeline.",
     version="1.0.0",
 )
+
+logger = logging.getLogger(__name__)
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -66,6 +59,31 @@ documents: dict[UUID, dict[str, Any]] = {}
 documents_lock = Lock()
 
 
+@lru_cache(maxsize=1)
+def _load_runtime_config():
+    import config
+
+    return config
+
+
+@lru_cache(maxsize=1)
+def _load_pdf_processing_components() -> tuple[type[Exception], Any, Any, Any]:
+    import pymupdf
+
+    from rag.pdf_loader import load_pdf
+    from rag.text_splitter import split_text
+    from rag.vector_store import create_vector_store
+
+    return pymupdf.FileDataError, load_pdf, split_text, create_vector_store
+
+
+@lru_cache(maxsize=1)
+def _load_analysis_pipeline() -> tuple[Any, Any]:
+    from pipeline import run_agentic_rag, summarize_paper
+
+    return run_agentic_rag, summarize_paper
+
+
 def _copy_upload(source: BinaryIO, destination: Path) -> bool:
     source.seek(0)
     with destination.open("wb") as target:
@@ -73,10 +91,12 @@ def _copy_upload(source: BinaryIO, destination: Path) -> bool:
     return destination.stat().st_size > 0
 
 
-def _extract_pdf(path: Path) -> Optional[list[dict[str, Any]]]:
+def _extract_pdf(
+    path: Path, file_data_error: type[Exception], load_pdf: Any
+) -> Optional[list[dict[str, Any]]]:
     try:
         return load_pdf(str(path))
-    except pymupdf.FileDataError as error:
+    except file_data_error as error:
         logger.info("Could not extract PDF %s: %s", path.name, error)
         return None
 
@@ -97,7 +117,7 @@ def _get_document(document_id: UUID) -> dict[str, Any]:
 
 
 def _check_api_key() -> None:
-    if not config.GROQ_API_KEY:
+    if not _load_runtime_config().GROQ_API_KEY:
         raise HTTPException(
             status_code=503,
             detail="GROQ_API_KEY is not configured in the environment or .env file.",
@@ -110,6 +130,7 @@ async def index() -> FileResponse:
 
 
 @app.get("/api/health")
+@app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
 
@@ -122,15 +143,28 @@ async def process_paper(file: UploadFile = File(...)) -> ProcessResponse:
         raise HTTPException(status_code=415, detail="Upload a PDF file.")
 
     document_id = uuid4()
-    upload_path = Path(UPLOAD_DIR) / f"{document_id}.pdf"
+    upload_path = Path(_load_runtime_config().UPLOAD_DIR) / f"{document_id}.pdf"
 
     try:
+        try:
+            file_data_error, load_pdf, split_text, create_vector_store = (
+                await run_in_threadpool(_load_pdf_processing_components)
+            )
+        except Exception as error:
+            logger.exception("Could not load PDF processing components")
+            raise HTTPException(
+                status_code=500,
+                detail="PDF processing components could not be loaded.",
+            ) from error
+
         upload_path.parent.mkdir(parents=True, exist_ok=True)
         if not await run_in_threadpool(_copy_upload, file.file, upload_path):
             _delete_upload(upload_path)
             raise HTTPException(status_code=400, detail="The uploaded file is empty.")
 
-        pages_data = await run_in_threadpool(_extract_pdf, upload_path)
+        pages_data = await run_in_threadpool(
+            _extract_pdf, upload_path, file_data_error, load_pdf
+        )
         if pages_data is None:
             _delete_upload(upload_path)
             raise HTTPException(
@@ -145,7 +179,7 @@ async def process_paper(file: UploadFile = File(...)) -> ProcessResponse:
                 detail="No text could be extracted from this PDF.",
             )
 
-        chunks = split_text(pages_data)
+        chunks = await run_in_threadpool(split_text, pages_data)
         try:
             vector_store = await run_in_threadpool(create_vector_store, chunks)
         except Exception as error:
@@ -193,6 +227,7 @@ async def chat(request: AnalysisRequest) -> AnalysisResponse:
     _check_api_key()
     document = _get_document(request.document_id)
     try:
+        run_agentic_rag, _ = await run_in_threadpool(_load_analysis_pipeline)
         result = await run_in_threadpool(
             run_agentic_rag, question, document["vector_store"]
         )
@@ -212,6 +247,7 @@ async def summarize(request: DocumentRequest) -> AnalysisResponse:
     _check_api_key()
     document = _get_document(request.document_id)
     try:
+        _, summarize_paper = await run_in_threadpool(_load_analysis_pipeline)
         result = await run_in_threadpool(summarize_paper, document["vector_store"])
         return AnalysisResponse(**result)
     except HTTPException:
