@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0F19">
+  <meta name="description" content="ResearchMate turns research papers into clear, grounded insights.">
+  <title>ResearchMate — Literature Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui"] },
+          colors: { ink: "#F8FAFC", brand: "#6366F1" }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --page: #f4f7f8;
+      --panel: rgba(255, 255, 255, .84);
+      --panel-solid: #fff;
+      --panel-soft: #f1f5f6;
+      --line: rgba(31, 59, 68, .10);
+      --text: #1d3038;
+      --muted: #61757e;
+      --subtle: #899aa1;
+      --accent: #277b8c;
+      --accent-strong: #1e6574;
+      --accent-soft: rgba(39, 123, 140, .10);
+      --cyan: #0e7490;
+      --cyan-soft: rgba(14, 116, 144, .10);
+      --green: #16836d;
+      --red: #c8515e;
+      --shadow: 0 24px 70px rgba(29, 48, 56, .07), 0 3px 12px rgba(29, 48, 56, .035);
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --page: #0B0F19;
+      --panel: #111827;
+      --panel-solid: #111827;
+      --panel-soft: #0F172A;
+      --line: #1E293B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --subtle: #64748B;
+      --accent: #6366F1;
+      --accent-strong: #4F46E5;
+      --accent-soft: rgba(99, 102, 241, .14);
+      --cyan: #06B6D4;
+      --cyan-soft: rgba(6, 182, 212, .12);
+      --green: #34D399;
+      --red: #FB7185;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .24), 0 3px 12px rgba(0, 0, 0, .12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 68% -12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 34rem),
+        radial-gradient(ellipse at 7% 72%, color-mix(in srgb, var(--cyan) 5%, transparent), transparent 25rem),
+        var(--page);
+      transition: background-color .25s ease, color .25s ease;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, a:focus-visible, textarea:focus-visible, .drop-zone:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 38%, transparent);
+      outline-offset: 3px;
+    }
+    .app-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 27px 18px 20px;
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel-solid) 72%, transparent);
+      backdrop-filter: blur(20px);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; color: var(--text); text-decoration: none; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      color: white;
+      border-radius: 12px;
+      background: var(--accent);
+      box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+    .brand-name { font-size: 18px; font-weight: 750; letter-spacing: -.04em; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-label { margin: 36px 12px 10px; color: var(--subtle); font-size: 11px; font-weight: 700; letter-spacing: .13em; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 43px;
+      padding: 0 12px;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 550;
+      text-decoration: none;
+      transition: color .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .nav-link:hover { color: var(--text); background: var(--panel-soft); }
+    .nav-link.active { color: var(--accent); border-color: var(--line); background: var(--accent-soft); }
+    .nav-link svg { width: 17px; height: 17px; }
+    .sidebar-spacer { flex: 1; }
+    .privacy-card {
+      padding: 15px 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+    }
+    .privacy-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; }
+    .privacy-title svg { width: 15px; color: var(--green); }
+    .privacy-copy { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .sidebar-bottom { display: flex; align-items: center; justify-content: space-between; padding: 18px 5px 0; color: var(--muted); font-size: 11px; }
+    .api-link { color: inherit; text-decoration: none; }
+    .api-link:hover { color: var(--accent); }
+    .main-column { min-width: 0; padding: 0 clamp(20px, 4vw, 58px) 48px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      border-bottom: 1px solid var(--line);
+    }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--text); font-weight: 600; }
+    .topbar-actions { display: flex; align-items: center; gap: 18px; }
+    .api-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--subtle); box-shadow: 0 0 0 3px color-mix(in srgb, var(--subtle) 14%, transparent); }
+    .status-dot.online { background: #21b982; box-shadow: 0 0 0 3px rgba(33, 185, 130, .14); }
+    .status-dot.offline { background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 16%, transparent); }
+    .icon-button {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      cursor: pointer;
+      transition: transform .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .icon-button:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); transform: translateY(-1px); }
+    .icon-button svg { width: 17px; height: 17px; }
+    .theme-sun { display: none; }
+    html.dark .theme-moon { display: none; }
+    html.dark .theme-sun { display: block; }
+    .content { width: min(1120px, 100%); margin: 0 auto; }
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 40px 0 26px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow svg { width: 14px; height: 14px; }
+    .hero h1 { margin: 12px 0 8px; font-size: clamp(2rem, 3.2vw, 2.7rem); font-weight: 700; letter-spacing: -.055em; line-height: 1.12; }
+    .hero-copy { max-width: 580px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .workspace-label { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 9px 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12px; white-space: nowrap; }
+    .workspace-label > span:first-child { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: var(--accent); }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(245px, .75fr); gap: 18px; align-items: start; }
+    .primary-column, .right-rail { display: grid; gap: 16px; min-width: 0; }
+    .glass-card {
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .upload-card { padding: clamp(18px, 2.4vw, 27px); }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+    .section-title { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.025em; }
+    .section-description { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .step-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; color: var(--cyan); border: 1px solid color-mix(in srgb, var(--cyan) 26%, var(--line)); border-radius: 999px; background: var(--cyan-soft); font-size: 10px; white-space: nowrap; }
+    .step-pill b { color: var(--cyan); font-weight: 650; }
+    .drop-zone {
+      display: flex;
+      min-height: 190px;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      border: 1px dashed color-mix(in srgb, var(--accent) 34%, var(--line));
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent-soft), transparent 70%);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .drop-zone:hover, .drop-zone.dragging { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 65%, var(--panel-solid)); transform: translateY(-1px); }
+    .drop-zone-content { display: grid; justify-items: center; }
+    .upload-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 15%, transparent);
+    }
+    .upload-icon svg { width: 20px; height: 20px; }
+    .drop-title { margin: 12px 0 4px; font-size: 15px; font-weight: 600; }
+    .drop-subtitle { margin: 0; color: var(--muted); font-size: 12px; }
+    .drop-subtitle strong { color: var(--accent); font-weight: 650; }
+    .file-note { margin-top: 12px; color: var(--subtle); font-size: 10px; }
+    .selected-file { display: none; align-items: center; gap: 9px; max-width: min(100%, 400px); margin-top: 13px; padding: 9px 12px; color: var(--text); border: 1px solid var(--line); border-radius: 9px; background: var(--panel-solid); font-size: 12px; }
+    .selected-file.visible { display: flex; }
+    .selected-file svg { width: 15px; flex: 0 0 auto; color: var(--accent); }
+    .selected-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .upload-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .subtle-note { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .subtle-note svg { width: 13px; height: 13px; }
+    .primary-button, .secondary-button {
+      display: inline-flex;
+      min-height: 43px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, opacity .18s ease;
+    }
+    .primary-button { color: #fff; background: var(--accent); box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 24%, transparent); }
+    .primary-button:hover:not(:disabled) { background: var(--accent-strong); transform: translateY(-1px); }
+    .primary-button:disabled, .secondary-button:disabled { opacity: .48; cursor: not-allowed; box-shadow: none; }
+    .primary-button svg, .secondary-button svg { width: 14px; height: 14px; }
+    .secondary-button { color: var(--text); border-color: var(--line); background: var(--panel-solid); }
+    .secondary-button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); background: var(--accent-soft); }
+    .spinner { display: none; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.4); border-top-color: white; border-radius: 50%; animation: spin .75s linear infinite; }
+    .is-loading .spinner { display: inline-block; }
+    .is-loading .button-icon { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .document-banner { display: none; align-items: center; gap: 12px; padding: 14px 16px; }
+    .document-banner.visible { display: flex; animation: appear .3s ease both; }
+    .pdf-mark { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; color: var(--red); border-radius: 11px; background: color-mix(in srgb, var(--red) 11%, transparent); }
+    .pdf-mark svg { width: 18px; height: 18px; }
+    .document-meta { min-width: 0; flex: 1; }
+    .document-name { overflow: hidden; margin: 0; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .document-detail { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .indexed-check { display: grid; width: 23px; height: 23px; flex: 0 0 auto; place-items: center; color: var(--green); border-radius: 50%; background: color-mix(in srgb, var(--green) 12%, transparent); }
+    .indexed-check svg { width: 13px; }
+    .question-card { display: none; padding: clamp(18px, 2.4vw, 25px); animation: appear .3s ease both; }
+    .question-card.visible { display: block; }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .question-input {
+      display: block;
+      width: 100%;
+      min-height: 112px;
+      padding: 13px 14px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      outline: none;
+      background: var(--panel-solid);
+      font-size: 14px;
+      line-height: 1.7;
+      resize: vertical;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .question-input::placeholder { color: var(--subtle); }
+    .question-input:focus { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .suggestion {
+      padding: 6px 9px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+      transition: color .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .suggestion:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 34%, var(--line)); background: var(--accent-soft); }
+    .question-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; }
+    .question-actions { display: flex; align-items: center; gap: 8px; }
+    .keyboard-hint { color: var(--subtle); font-size: 10px; }
+    .result-card { display: none; overflow: hidden; animation: appear .35s ease both; }
+    .result-card.visible { display: block; }
+    .result-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 20px; border-bottom: 1px solid var(--line); }
+    .result-title-group { display: flex; align-items: center; gap: 10px; }
+    .result-title-icon { display: grid; width: 30px; height: 30px; place-items: center; color: var(--accent); border-radius: 9px; background: var(--accent-soft); }
+    .result-title-icon svg { width: 16px; height: 16px; }
+    .result-heading { margin: 0; font-size: 14px; font-weight: 650; }
+    .result-subtitle { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .result-actions { display: flex; align-items: center; gap: 9px; }
+    .revision-label { color: var(--muted); font-size: 10px; }
+    .copy-button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; color: var(--muted); border: 1px solid var(--line); border-radius: 7px; background: transparent; font-size: 10px; cursor: pointer; }
+    .copy-button:hover { color: var(--accent); border-color: var(--accent); }
+    .copy-button svg { width: 12px; height: 12px; }
+    .result-body { padding: 21px clamp(17px, 2.5vw, 25px) 24px; }
+    .answer-label { margin: 0 0 11px; color: var(--subtle); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .markdown-body { color: var(--text); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+    .markdown-body > :first-child { margin-top: 0; }
+    .markdown-body > :last-child { margin-bottom: 0; }
+    .markdown-body p { margin: 0 0 11px; }
+    .markdown-body h2, .markdown-body h3, .markdown-body h4 { margin: 20px 0 8px; font-weight: 650; letter-spacing: -.025em; }
+    .markdown-body h2 { font-size: 20px; }
+    .markdown-body h3 { font-size: 17px; }
+    .markdown-body h4 { font-size: 15px; }
+    .markdown-body ul, .markdown-body ol { display: grid; gap: 5px; margin: 8px 0 13px; padding-left: 20px; }
+    .markdown-body li::marker { color: var(--accent); }
+    .markdown-body blockquote { margin: 10px 0; padding: 2px 0 2px 12px; color: var(--muted); border-left: 2px solid var(--accent); }
+    .markdown-body code { padding: 2px 5px; color: var(--accent); border-radius: 4px; background: var(--accent-soft); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92em; }
+    .markdown-body pre { overflow: auto; margin: 10px 0; padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-soft); }
+    .markdown-body pre code { padding: 0; color: var(--text); background: transparent; }
+    .markdown-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .table-wrap { max-width: 100%; margin: 12px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+    .markdown-body table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .markdown-body th, .markdown-body td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .markdown-body th { background: var(--panel-soft); font-weight: 650; white-space: nowrap; }
+    .markdown-body tr:last-child td { border-bottom: 0; }
+    .verification-panel { display: grid; grid-template-columns: 1fr 1.05fr; gap: 11px; margin-top: 22px; }
+    .verification-item { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel-soft); }
+    .verification-label { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .verification-label svg { width: 13px; height: 13px; color: var(--accent); }
+    .verification-value { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 12px; font-weight: 700; }
+    .verification-value.warning { color: #d38b23; }
+    .verification-feedback { color: var(--text); font-size: 11px; line-height: 1.65; }
+    .verification-feedback p { margin: 0; }
+    .sources-section { margin-top: 21px; }
+    .sources-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 9px; font-size: 12px; font-weight: 650; }
+    .source-count { padding: 4px 7px; color: var(--cyan); border-radius: 999px; background: var(--cyan-soft); font-size: 10px; font-weight: 550; }
+    .source-list { display: grid; gap: 7px; }
+    .source-item { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-solid); }
+    .source-item summary { display: flex; align-items: center; gap: 8px; padding: 10px 11px; color: var(--text); font-size: 11px; font-weight: 550; cursor: pointer; list-style: none; }
+    .source-item summary::-webkit-details-marker { display: none; }
+    .source-item summary::after { width: 7px; height: 7px; margin-left: auto; border-right: 1px solid var(--muted); border-bottom: 1px solid var(--muted); content: ""; transform: rotate(45deg) translateY(-2px); transition: transform .18s ease; }
+    .source-item[open] summary::after { transform: rotate(225deg) translate(-2px, -1px); }
+    .source-tag { padding: 4px 6px; color: var(--cyan); border-radius: 5px; background: var(--cyan-soft); font-size: 10px; }
+    .source-score { margin-left: auto; color: var(--subtle); font-size: 10px; }
+    .source-item summary .source-score + * { margin-left: 0; }
+    .source-text { margin: 0; padding: 0 12px 12px; color: var(--muted); font-size: 11px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .loading-card { display: none; padding: 19px; }
+    .loading-card.visible { display: block; }
+    .skeleton-line { height: 9px; margin-top: 12px; border-radius: 999px; background: linear-gradient(90deg, var(--panel-soft), color-mix(in srgb, var(--accent) 12%, var(--panel-soft)), var(--panel-soft)); background-size: 200% 100%; animation: shimmer 1.3s ease infinite; }
+    .skeleton-line:first-child { width: 35%; margin-top: 0; }
+    .skeleton-line:nth-child(2) { width: 94%; }
+    .skeleton-line:nth-child(3) { width: 84%; }
+    .skeleton-line:nth-child(4) { width: 71%; }
+    .loading-caption { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 11px; }
+    .loading-caption .spinner { display: inline-block; width: 12px; height: 12px; border-color: color-mix(in srgb, var(--accent) 35%, transparent); border-top-color: var(--accent); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .rail-card { padding: 18px; }
+    .rail-title { margin: 0 0 15px; font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+    .workflow-step { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 10px 0; }
+    .workflow-step + .workflow-step { border-top: 1px solid var(--line); }
+    .workflow-number { display: grid; width: 27px; height: 27px; place-items: center; color: var(--cyan); border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent); border-radius: 8px; background: var(--cyan-soft); font-size: 10px; font-weight: 650; }
+    .workflow-step h3 { margin: 1px 0 4px; font-size: 12px; font-weight: 600; }
+    .workflow-step p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .stats-card { display: none; padding: 17px 18px; }
+    .stats-card.visible { display: block; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .stat-cell { padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-soft); }
+    .stat-value { display: block; font-size: 23px; font-weight: 650; letter-spacing: -.04em; }
+    .stat-label { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .rail-footnote { margin: 13px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .footer-note { padding-top: 18px; color: var(--subtle); text-align: center; font-size: 10px; }
+    .toast-region { position: fixed; z-index: 20; top: 18px; right: 18px; display: grid; width: min(360px, calc(100vw - 32px)); gap: 9px; }
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-solid);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      line-height: 1.55;
+      animation: toast-in .22s ease both;
+    }
+    .toast.error { border-color: color-mix(in srgb, var(--red) 30%, var(--line)); }
+    .toast.success { border-color: color-mix(in srgb, var(--green) 28%, var(--line)); }
+    .toast-icon { display: grid; width: 18px; height: 18px; flex: 0 0 auto; place-items: center; color: var(--red); }
+    .toast.success .toast-icon { color: var(--green); }
+    .toast-icon svg { width: 15px; height: 15px; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
+      .sidebar { padding-right: 14px; padding-left: 14px; }
+      .main-column { padding-right: 26px; padding-left: 26px; }
+      .dashboard-grid { grid-template-columns: minmax(0, 1.45fr) minmax(210px, .8fr); gap: 13px; }
+    }
+    @media (max-width: 860px) {
+      .app-shell { display: block; }
+      .sidebar { position: relative; z-index: 2; display: flex; height: auto; flex-direction: row; align-items: center; justify-content: space-between; padding: 13px 18px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0; }
+      .brand-mark { width: 34px; height: 34px; }
+      .brand-caption, .sidebar .nav-label, .sidebar nav, .privacy-card, .sidebar-spacer { display: none; }
+      .sidebar-bottom { display: none; }
+      .main-column { padding: 0 20px 36px; }
+      .topbar { min-height: 61px; }
+      .hero { padding-top: 31px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .right-rail { grid-template-columns: 1fr; align-items: start; }
+      .right-rail.has-document { grid-template-columns: 1fr 1fr; }
+      .stats-card:not(.visible) { display: none; }
+    }
+    @media (max-width: 540px) {
+      .sidebar { padding-right: 14px; padding-left: 14px; }
+      .main-column { padding-right: 14px; padding-left: 14px; }
+      .topbar { min-height: 56px; }
+      .topbar-actions { gap: 11px; }
+      .api-status { font-size: 10px; }
+      .hero { display: block; padding: 26px 0 20px; }
+      .workspace-label { margin-top: 14px; }
+      .upload-footer, .question-footer { align-items: flex-start; flex-direction: column; }
+      .upload-footer .primary-button { width: 100%; }
+      .question-actions { width: 100%; }
+      .question-actions button { flex: 1; padding-right: 9px; padding-left: 9px; }
+      .keyboard-hint { display: none; }
+      .verification-panel { grid-template-columns: 1fr; }
+      .result-topline { align-items: flex-start; }
+      .result-actions { align-items: flex-end; flex-direction: column-reverse; gap: 5px; }
+      .revision-label { text-align: right; }
+      .right-rail { grid-template-columns: 1fr; }
+      .drop-zone { min-height: 175px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="ResearchMate home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v15H7.5A2.5 2.5 0 0 0 5 20.5v-15Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 18.5A2.5 2.5 0 0 1 7.5 16H20M9 7h7M9 10h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <span><span class="brand-name block">ResearchMate</span><span class="brand-caption block">Literature intelligence</span></span>
+      </a>
+
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <a class="nav-link active" href="#workspace">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+          Paper analysis
+        </a>
+        <a class="nav-link" href="/docs" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5H5.5A1.5 1.5 0 0 0 4 6.5v13A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17M13 4h7v7M20 4l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          API documentation
+        </a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="privacy-card">
+        <div class="privacy-title">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Your research, in context
+        </div>
+        <p class="privacy-copy">Your paper is indexed for this workspace and its source passages stay attached to every answer.</p>
+      </div>
+      <div class="sidebar-bottom">
+        <span>ResearchMate <span aria-hidden="true">·</span> v1.0</span>
+        <a class="api-link" href="/api/health" target="_blank" rel="noopener noreferrer">System status</a>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong>Paper analysis</strong></div>
+        <div class="topbar-actions">
+          <div class="api-status" aria-live="polite"><span id="health-dot" class="status-dot"></span><span id="health-label">Checking status</span></div>
+          <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark theme" title="Toggle theme">
+            <svg class="theme-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="theme-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="workspace" class="content">
+        <section class="hero">
+          <div>
+            <div class="eyebrow">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" fill="currentColor"/></svg>
+              Agentic literature intelligence
+            </div>
+            <h1>Research, made clearer.</h1>
+            <p class="hero-copy">Ground your next idea in the paper. Upload a study to surface its findings, methodology, and the evidence behind every answer.</p>
+          </div>
+          <div class="workspace-label"><span></span><span id="workspace-state">Ready for a paper</span></div>
+        </section>
+
+        <div class="dashboard-grid">
+          <div class="primary-column">
+            <section class="glass-card upload-card" aria-labelledby="upload-heading">
+              <div class="section-heading">
+                <div>
+                  <h2 id="upload-heading" class="section-title">Add a research paper</h2>
+                  <p class="section-description">Start with a PDF. We’ll index its text and prepare it for grounded analysis.</p>
+                </div>
+                <span class="step-pill"><b>01</b> Upload</span>
+              </div>
+              <form id="upload-form">
+                <input id="paper-input" name="file" type="file" accept=".pdf,application/pdf" hidden>
+                <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Choose a PDF or drop it here">
+                  <div class="drop-zone-content">
+                    <span class="upload-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <p class="drop-title">Drop your paper here, or <strong>browse files</strong></p>
+                    <p class="drop-subtitle">A PDF is all you need to get started</p>
+                    <div id="selected-file" class="selected-file" aria-live="polite">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.75h8l4 4v12.5H6a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4v4h4M8 13h8m-8 3h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                      <span id="selected-file-name" class="selected-file-name"></span>
+                    </div>
+                    <p class="file-note">PDF documents only</p>
+                  </div>
+                </div>
+                <div class="upload-footer">
+                  <span class="subtle-note">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Paper contents are used only to answer your questions
+                  </span>
+                  <button id="upload-button" class="primary-button" type="submit" disabled>
+                    <svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="button-label">Index paper</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <section id="document-banner" class="glass-card document-banner" aria-live="polite">
+              <span class="pdf-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M6 3.75h8l4 4v12.5H6a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 4v4h4M8 13h8m-8 3h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+              <div class="document-meta">
+                <p id="document-name" class="document-name"></p>
+                <p id="document-detail" class="document-detail"></p>
+              </div>
+              <span class="indexed-check" title="Indexed successfully" aria-label="Indexed successfully">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </section>
+
+            <section id="question-card" class="glass-card question-card" aria-labelledby="question-heading">
+              <div class="section-heading">
+                <div>
+                  <h2 id="question-heading" class="section-title">What would you like to understand?</h2>
+                  <p class="section-description">Ask a question about this paper. Answers are checked against retrieved evidence.</p>
+                </div>
+                <span class="step-pill"><b>02</b> Explore</span>
+              </div>
+              <label class="sr-only" for="question-input">Your question about the paper</label>
+              <textarea id="question-input" class="question-input" placeholder="For example: What methods did the authors use, and what were the main limitations?" rows="4"></textarea>
+              <div class="suggestions" aria-label="Suggested questions">
+                <button class="suggestion" type="button" data-question="What is the research problem and why is it important?">Research problem</button>
+                <button class="suggestion" type="button" data-question="What methodology and dataset did the authors use?">Methods &amp; data</button>
+                <button class="suggestion" type="button" data-question="What are the main findings and limitations?">Findings &amp; limitations</button>
+              </div>
+              <div class="question-footer">
+                <span class="keyboard-hint">Tip: press Ctrl + Enter to ask</span>
+                <div class="question-actions">
+                  <button id="summary-button" class="secondary-button" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 4v4h4M9 13h6m-6 3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    Executive summary
+                  </button>
+                  <button id="ask-button" class="primary-button" type="button" disabled>
+                    <svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="button-label">Ask ResearchMate</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section id="analysis-loading" class="glass-card loading-card" aria-live="polite" aria-label="Analysis in progress">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="loading-caption"><span class="spinner" aria-hidden="true"></span><span id="loading-message">Reviewing the paper and checking evidence…</span></div>
+            </section>
+
+            <article id="result-card" class="glass-card result-card" aria-live="polite">
+              <div class="result-topline">
+                <div class="result-title-group">
+                  <span class="result-title-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 13.9 9.1 20 11l-6.1 1.9L12 19l-1.9-6.1L4 11l6.1-1.9L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                  </span>
+                  <div><h2 id="result-heading" class="result-heading">Analysis</h2><p class="result-subtitle">Grounded in your uploaded paper</p></div>
+                </div>
+                <div class="result-actions">
+                  <span id="revision-label" class="revision-label"></span>
+                  <button id="copy-button" class="copy-button" type="button" aria-label="Copy answer">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" stroke="currentColor" stroke-width="1.6"/></svg>
+                    Copy
+                  </button>
+                </div>
+              </div>
+              <div class="result-body">
+                <p class="answer-label">Synthesized answer</p>
+                <div id="answer-content" class="markdown-body"></div>
+                <div class="verification-panel">
+                  <div class="verification-item">
+                    <div class="verification-label">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Critic verification
+                    </div>
+                    <div id="critic-status" class="verification-value"></div>
+                  </div>
+                  <div class="verification-item">
+                    <div class="verification-label">Verification notes</div>
+                    <div id="critic-feedback" class="verification-feedback"></div>
+                  </div>
+                </div>
+                <section class="sources-section" aria-labelledby="sources-heading">
+                  <h3 id="sources-heading" class="sources-heading"><span>Source evidence</span><span id="source-count" class="source-count"></span></h3>
+                  <div id="source-list" class="source-list"></div>
+                </section>
+              </div>
+            </article>
+          </div>
+
+          <aside class="right-rail" aria-label="Workspace information">
+            <section id="stats-card" class="glass-card stats-card">
+              <h2 class="rail-title">Paper at a glance</h2>
+              <div class="stats-grid">
+                <div class="stat-cell"><span id="page-count" class="stat-value">—</span><span class="stat-label">Pages analyzed</span></div>
+                <div class="stat-cell"><span id="chunk-count" class="stat-value">—</span><span class="stat-label">Evidence chunks</span></div>
+              </div>
+              <p class="rail-footnote">The retriever selects relevant passages for each question.</p>
+            </section>
+            <section class="glass-card rail-card">
+              <h2 class="rail-title">How it works</h2>
+              <div class="workflow-step">
+                <span class="workflow-number">01</span>
+                <div><h3>Index the paper</h3><p>Text is extracted and prepared for semantic search.</p></div>
+              </div>
+              <div class="workflow-step">
+                <span class="workflow-number">02</span>
+                <div><h3>Retrieve evidence</h3><p>Relevant sections are found for your question.</p></div>
+              </div>
+              <div class="workflow-step">
+                <span class="workflow-number">03</span>
+                <div><h3>Verify the answer</h3><p>An analyst and critic check the response against the paper.</p></div>
+              </div>
+            </section>
+          </aside>
+        </div>
+        <footer class="footer-note">ResearchMate helps explore papers; always verify important findings against the original source.</footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      const state = { documentId: null, document: null, selectedFile: null, busy: false, lastAnswer: "" };
+      const elements = {
+        root: document.documentElement,
+        themeToggle: document.querySelector("#theme-toggle"),
+        healthDot: document.querySelector("#health-dot"),
+        healthLabel: document.querySelector("#health-label"),
+        workspaceState: document.querySelector("#workspace-state"),
+        uploadForm: document.querySelector("#upload-form"),
+        paperInput: document.querySelector("#paper-input"),
+        dropZone: document.querySelector("#drop-zone"),
+        selectedFile: document.querySelector("#selected-file"),
+        selectedFileName: document.querySelector("#selected-file-name"),
+        uploadButton: document.querySelector("#upload-button"),
+        documentBanner: document.querySelector("#document-banner"),
+        documentName: document.querySelector("#document-name"),
+        documentDetail: document.querySelector("#document-detail"),
+        questionCard: document.querySelector("#question-card"),
+        questionInput: document.querySelector("#question-input"),
+        askButton: document.querySelector("#ask-button"),
+        summaryButton: document.querySelector("#summary-button"),
+        loading: document.querySelector("#analysis-loading"),
+        loadingMessage: document.querySelector("#loading-message"),
+        resultCard: document.querySelector("#result-card"),
+        resultHeading: document.querySelector("#result-heading"),
+        answerContent: document.querySelector("#answer-content"),
+        criticStatus: document.querySelector("#critic-status"),
+        criticFeedback: document.querySelector("#critic-feedback"),
+        revisionLabel: document.querySelector("#revision-label"),
+        sourceCount: document.querySelector("#source-count"),
+        sourceList: document.querySelector("#source-list"),
+        statsCard: document.querySelector("#stats-card"),
+        rightRail: document.querySelector(".right-rail"),
+        pageCount: document.querySelector("#page-count"),
+        chunkCount: document.querySelector("#chunk-count"),
+        toastRegion: document.querySelector("#toast-region"),
+        copyButton: document.querySelector("#copy-button")
+      };
+
+      function applyTheme(theme) {
+        const dark = theme === "dark";
+        elements.root.classList.toggle("dark", dark);
+        elements.root.dataset.theme = dark ? "dark" : "light";
+        elements.themeToggle.setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} theme`);
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#0B0F19" : "#f4f7f8";
+      }
+
+      let savedTheme = "dark";
+      try {
+        savedTheme = localStorage.getItem("researchmate-theme") || "dark";
+      } catch (_) {
+        savedTheme = "dark";
+      }
+      applyTheme(savedTheme);
+      elements.themeToggle.addEventListener("click", () => {
+        const nextTheme = elements.root.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(nextTheme);
+        try { localStorage.setItem("researchmate-theme", nextTheme); } catch (_) { /* Theme still applies for this visit. */ }
+      });
+
+      function notify(message, type = "error") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        const icon = document.createElement("span");
+        icon.className = "toast-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = type === "success"
+          ? '<svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5m0 4h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+        const text = document.createElement("span");
+        text.textContent = message;
+        toast.append(icon, text);
+        elements.toastRegion.append(toast);
+        window.setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(-5px)";
+          window.setTimeout(() => toast.remove(), 220);
+        }, 4800);
+      }
+
+      async function requestJson(path, options = {}) {
+        let response;
+        try {
+          response = await fetch(path, options);
+        } catch (_) {
+          throw new Error("Could not reach the API. Check that the server is running and try again.");
+        }
+        let data;
+        try {
+          data = await response.json();
+        } catch (_) {
+          throw new Error(response.ok ? "The server returned an unreadable response." : `Request failed (${response.status}).`);
+        }
+        if (!response.ok) {
+          let detail = data.detail;
+          if (Array.isArray(detail)) detail = detail.map((item) => item.msg || "Invalid input").join(", ");
+          throw new Error(typeof detail === "string" ? detail : `Request failed (${response.status}).`);
+        }
+        return data;
+      }
+
+      async function checkHealth() {
+        try {
+          const result = await requestJson("/api/health");
+          const online = result.status === "ok";
+          elements.healthDot.classList.toggle("online", online);
+          elements.healthDot.classList.toggle("offline", !online);
+          elements.healthLabel.textContent = online ? "System operational" : "Service unavailable";
+        } catch (_) {
+          elements.healthDot.classList.add("offline");
+          elements.healthLabel.textContent = "Service unavailable";
+        }
+      }
+
+      function setSelectedFile(file) {
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+          elements.paperInput.value = "";
+          state.selectedFile = null;
+          elements.selectedFile.classList.remove("visible");
+          elements.uploadButton.disabled = true;
+          notify("Please choose a PDF file.");
+          return;
+        }
+        state.selectedFile = file;
+        elements.selectedFileName.textContent = file.name;
+        elements.selectedFile.classList.add("visible");
+        elements.uploadButton.disabled = state.busy;
+      }
+
+      elements.dropZone.addEventListener("click", (event) => {
+        if (event.target.closest("button")) return;
+        elements.paperInput.click();
+      });
+      elements.dropZone.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          elements.paperInput.click();
+        }
+      });
+      elements.paperInput.addEventListener("change", () => setSelectedFile(elements.paperInput.files[0]));
+      ["dragenter", "dragover"].forEach((eventName) => {
+        elements.dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          elements.dropZone.classList.add("dragging");
+        });
+      });
+      ["dragleave", "drop"].forEach((eventName) => {
+        elements.dropZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          elements.dropZone.classList.remove("dragging");
+        });
+      });
+      elements.dropZone.addEventListener("drop", (event) => {
+        const file = event.dataTransfer.files[0];
+        if (!file) return;
+        try {
+          const transfer = new DataTransfer();
+          transfer.items.add(file);
+          elements.paperInput.files = transfer.files;
+        } catch (_) {
+          // The selected file is still used directly if assigning the input is unsupported.
+        }
+        setSelectedFile(file);
+      });
+
+      function setButtonLoading(button, isLoading, label) {
+        button.classList.toggle("is-loading", isLoading);
+        button.disabled = isLoading || (button === elements.uploadButton && !state.selectedFile);
+        const text = button.querySelector(".button-label");
+        if (text && label) text.textContent = label;
+      }
+
+      elements.uploadForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!state.selectedFile || state.busy) return;
+        state.busy = true;
+        setButtonLoading(elements.uploadButton, true, "Indexing paper…");
+        elements.workspaceState.textContent = "Indexing your paper";
+        try {
+          const form = new FormData();
+          form.append("file", state.selectedFile);
+          const paper = await requestJson("/api/process", { method: "POST", body: form });
+          state.documentId = paper.document_id;
+          state.document = paper;
+          elements.documentName.textContent = paper.filename;
+          elements.documentDetail.textContent = `${paper.pages} ${paper.pages === 1 ? "page" : "pages"} · ${paper.chunks} evidence chunks`;
+          elements.documentBanner.classList.add("visible");
+          elements.questionCard.classList.add("visible");
+          elements.statsCard.classList.add("visible");
+          elements.rightRail.classList.add("has-document");
+          elements.pageCount.textContent = paper.pages;
+          elements.chunkCount.textContent = paper.chunks;
+          elements.workspaceState.textContent = "Paper indexed";
+          elements.resultCard.classList.remove("visible");
+          elements.questionInput.focus({ preventScroll: true });
+          notify(paper.message || "Your paper is ready to explore.", "success");
+        } catch (error) {
+          elements.workspaceState.textContent = state.documentId ? "Paper indexed" : "Ready for a paper";
+          notify(error.message || "The paper could not be processed.");
+        } finally {
+          state.busy = false;
+          setButtonLoading(elements.uploadButton, false, "Index paper");
+          elements.askButton.disabled = !state.documentId;
+          elements.summaryButton.disabled = !state.documentId;
+        }
+      });
+
+      function appendInline(parent, text) {
+        const pattern = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*\n]+\*)/g;
+        let offset = 0;
+        let match;
+        while ((match = pattern.exec(text))) {
+          if (match.index > offset) parent.append(document.createTextNode(text.slice(offset, match.index)));
+          const token = match[0];
+          if (token.startsWith("[") && token.includes("](")) {
+            const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+            let safeUrl;
+            try {
+              const parsed = new URL(linkMatch[2], location.origin);
+              if (parsed.protocol === "https:" || parsed.protocol === "http:") safeUrl = parsed.href;
+            } catch (_) {
+              safeUrl = null;
+            }
+            if (safeUrl) {
+              const link = document.createElement("a");
+              link.href = safeUrl;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = linkMatch[1];
+              parent.append(link);
+            } else {
+              parent.append(document.createTextNode(linkMatch[1]));
+            }
+          } else {
+            const element = token.startsWith("**") || token.startsWith("__")
+              ? document.createElement("strong")
+              : token.startsWith("`")
+                ? document.createElement("code")
+                : document.createElement("em");
+            const trim = token.startsWith("**") || token.startsWith("__") || token.startsWith("`") ? 2 : 1;
+            element.textContent = token.slice(trim, -trim);
+            parent.append(element);
+          }
+          offset = pattern.lastIndex;
+        }
+        if (offset < text.length) parent.append(document.createTextNode(text.slice(offset)));
+      }
+
+      function splitTableRow(line) {
+        return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+      }
+
+      function isTableDivider(line) {
+        const cells = splitTableRow(line);
+        return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+      }
+
+      function renderMarkdown(markdown, container) {
+        container.replaceChildren();
+        const lines = String(markdown || "").replace(/\r\n?/g, "\n").split("\n");
+        let index = 0;
+        while (index < lines.length) {
+          const line = lines[index].trim();
+          if (!line) { index += 1; continue; }
+
+          if (line.startsWith("```")) {
+            const codeLines = [];
+            index += 1;
+            while (index < lines.length && !lines[index].trim().startsWith("```")) codeLines.push(lines[index++]);
+            if (index < lines.length) index += 1;
+            const pre = document.createElement("pre");
+            const code = document.createElement("code");
+            code.textContent = codeLines.join("\n");
+            pre.append(code);
+            container.append(pre);
+            continue;
+          }
+
+          if (index + 1 < lines.length && lines[index + 1].includes("|") && isTableDivider(lines[index + 1])) {
+            const headers = splitTableRow(lines[index]);
+            const table = document.createElement("table");
+            const head = document.createElement("thead");
+            const headerRow = document.createElement("tr");
+            headers.forEach((value) => {
+              const cell = document.createElement("th");
+              appendInline(cell, value);
+              headerRow.append(cell);
+            });
+            head.append(headerRow);
+            table.append(head);
+            index += 2;
+            const body = document.createElement("tbody");
+            while (index < lines.length && lines[index].includes("|") && lines[index].trim()) {
+              const values = splitTableRow(lines[index++]);
+              const row = document.createElement("tr");
+              headers.forEach((_, cellIndex) => {
+                const cell = document.createElement("td");
+                appendInline(cell, values[cellIndex] || "");
+                row.append(cell);
+              });
+              body.append(row);
+            }
+            table.append(body);
+            const wrap = document.createElement("div");
+            wrap.className = "table-wrap";
+            wrap.append(table);
+            container.append(wrap);
+            continue;
+          }
+
+          const heading = line.match(/^(#{1,4})\s+(.+)$/);
+          if (heading) {
+            const element = document.createElement(`h${Math.min(4, heading[1].length + 1)}`);
+            appendInline(element, heading[2]);
+            container.append(element);
+            index += 1;
+            continue;
+          }
+
+          if (/^\s*[-*+]\s+/.test(lines[index])) {
+            const list = document.createElement("ul");
+            while (index < lines.length && /^\s*[-*+]\s+/.test(lines[index])) {
+              const item = document.createElement("li");
+              appendInline(item, lines[index++].replace(/^\s*[-*+]\s+/, ""));
+              list.append(item);
+            }
+            container.append(list);
+            continue;
+          }
+
+          if (/^\s*\d+[.)]\s+/.test(lines[index])) {
+            const list = document.createElement("ol");
+            while (index < lines.length && /^\s*\d+[.)]\s+/.test(lines[index])) {
+              const item = document.createElement("li");
+              appendInline(item, lines[index++].replace(/^\s*\d+[.)]\s+/, ""));
+              list.append(item);
+            }
+            container.append(list);
+            continue;
+          }
+
+          if (line.startsWith(">")) {
+            const quote = document.createElement("blockquote");
+            while (index < lines.length && lines[index].trim().startsWith(">")) {
+              const paragraph = document.createElement("p");
+              appendInline(paragraph, lines[index++].trim().replace(/^>\s?/, ""));
+              quote.append(paragraph);
+            }
+            container.append(quote);
+            continue;
+          }
+
+          if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) {
+            container.append(document.createElement("hr"));
+            index += 1;
+            continue;
+          }
+
+          const paragraph = document.createElement("p");
+          const paragraphLines = [line];
+          index += 1;
+          while (index < lines.length && lines[index].trim() &&
+            !/^(#{1,4}\s|```|>|[-*+]\s|\d+[.)]\s)/.test(lines[index].trim())) {
+            if (index + 1 < lines.length && lines[index + 1].includes("|") && isTableDivider(lines[index + 1])) break;
+            paragraphLines.push(lines[index++].trim());
+          }
+          appendInline(paragraph, paragraphLines.join(" "));
+          container.append(paragraph);
+        }
+      }
+
+      function renderAnalysis(data, title) {
+        state.lastAnswer = data.answer || "";
+        elements.resultHeading.textContent = title;
+        renderMarkdown(data.answer, elements.answerContent);
+        renderMarkdown(data.critic_feedback || "No verification notes were provided.", elements.criticFeedback);
+        const status = String(data.critic_status || "NOT_EVALUATED");
+        elements.criticStatus.textContent = status.replaceAll("_", " ");
+        elements.criticStatus.classList.toggle("warning", status !== "SUPPORTED");
+        elements.revisionLabel.textContent = data.revised ? "Revised after review" : "Verified response";
+        const sources = Array.isArray(data.sources) ? data.sources : [];
+        elements.sourceCount.textContent = `${sources.length} ${sources.length === 1 ? "passage" : "passages"}`;
+        elements.sourceList.replaceChildren();
+        if (sources.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "section-description";
+          empty.textContent = "No source passages were retrieved for this response.";
+          elements.sourceList.append(empty);
+        }
+        sources.forEach((source, position) => {
+          const details = document.createElement("details");
+          details.className = "source-item";
+          const summary = document.createElement("summary");
+          const sourceTag = document.createElement("span");
+          sourceTag.className = "source-tag";
+          sourceTag.textContent = `Source ${position + 1}`;
+          const page = document.createElement("span");
+          page.textContent = `Page ${source.page ?? "N/A"} · Chunk ${source.chunk_id ?? position + 1}`;
+          summary.append(sourceTag, page);
+          if (typeof source.score === "number") {
+            const score = document.createElement("span");
+            score.className = "source-score";
+            score.textContent = `Distance ${source.score.toFixed(3)}`;
+            summary.append(score);
+          }
+          const text = document.createElement("p");
+          text.className = "source-text";
+          text.textContent = source.text || "";
+          details.append(summary, text);
+          elements.sourceList.append(details);
+        });
+        elements.resultCard.classList.add("visible");
+        elements.resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      async function runAnalysis(endpoint, payload, title, loadingMessage) {
+        if (!state.documentId || state.busy) return;
+        state.busy = true;
+        elements.askButton.disabled = true;
+        elements.summaryButton.disabled = true;
+        elements.loadingMessage.textContent = loadingMessage;
+        elements.loading.classList.add("visible");
+        elements.resultCard.classList.remove("visible");
+        try {
+          const result = await requestJson(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          renderAnalysis(result, title);
+        } catch (error) {
+          notify(error.message || "The analysis could not be completed.");
+        } finally {
+          state.busy = false;
+          elements.loading.classList.remove("visible");
+          elements.askButton.disabled = !state.documentId;
+          elements.summaryButton.disabled = !state.documentId;
+        }
+      }
+
+      elements.askButton.addEventListener("click", () => {
+        const question = elements.questionInput.value.trim();
+        if (!question) {
+          notify("Add a question about the paper to get started.");
+          elements.questionInput.focus();
+          return;
+        }
+        runAnalysis("/api/chat", { document_id: state.documentId, question }, "Paper analysis", "Retrieving passages and checking the answer…");
+      });
+      elements.summaryButton.addEventListener("click", () => {
+        runAnalysis("/api/summarize", { document_id: state.documentId }, "Executive summary", "Building a summary from the paper…");
+      });
+      elements.questionInput.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") elements.askButton.click();
+      });
+      document.querySelectorAll(".suggestion").forEach((button) => {
+        button.addEventListener("click", () => {
+          elements.questionInput.value = button.dataset.question;
+          elements.questionInput.focus();
+        });
+      });
+      elements.copyButton.addEventListener("click", async () => {
+        if (!state.lastAnswer) return;
+        try {
+          await navigator.clipboard.writeText(state.lastAnswer);
+          notify("Answer copied to clipboard.", "success");
+        } catch (_) {
+          notify("Could not access the clipboard. Select and copy the answer instead.");
+        }
+      });
+
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>

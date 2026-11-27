@@ -4,4 +4,3 @@ __pycache__/
 data/uploads/*
 !data/uploads/.gitkeep
 faiss_index/
-.streamlit/

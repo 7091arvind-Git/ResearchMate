@@ -1,11 +1,8 @@
-# ResearchMate – Agentic RAG for Research Paper Analysis
+# ResearchMate – Agentic Research Paper Analysis
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://research-paper-analyzer7.streamlit.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-🚀 **Live Deployed App:** [https://research-paper-analyzer7.streamlit.app/](https://research-paper-analyzer7.streamlit.app/)
-
-ResearchMate is a simple, Python-based Agentic Retrieval-Augmented Generation (RAG) project designed to analyze scientific research papers. 
+ResearchMate is an agentic Retrieval-Augmented Generation (RAG) application for analyzing scientific research papers. The FastAPI backend serves a same-origin web interface and REST API.
 
 Instead of relying on a single LLM prompt, ResearchMate uses an agentic workflow:
 1. **Retriever Agent**: Finds relevant sections from the paper using FAISS vector search.
@@ -14,10 +11,9 @@ Instead of relying on a single LLM prompt, ResearchMate uses an agentic workflow
 
 ---
 
-## 🌐 Live Demo
+## Web application
 
-You can try the application directly without installing anything or entering an API key:
-👉 **[Open ResearchMate on Streamlit Cloud](https://research-paper-analyzer7.streamlit.app/)**
+The web interface is served by FastAPI at `http://localhost:8000`. The frontend and API use the same origin.
 
 ---
 
@@ -42,7 +38,7 @@ Research Analyst Agent (Grounded synthesis)
         ↓
 Critic Agent (Factual verification)
         ↓
-Final Answer + Sources (Streamlit UI)
+Final Answer + Sources (FastAPI web interface)
 ```
 
 ---
@@ -50,7 +46,8 @@ Final Answer + Sources (Streamlit UI)
 ## Tech Stack
 
 - **Python**: Core programming language.
-- **Streamlit**: Clean, interactive web interface.
+- **FastAPI**: REST API and same-origin static web interface.
+- **Frontend**: Vanilla JavaScript, responsive CSS, Tailwind CSS CDN, and Inter.
 - **Groq API**: The generation model is configured with `GROQ_MODEL` in `.env` (defaults to `openai/gpt-oss-120b`); `openai/gpt-oss-20b` is the fallback for rate limits and temporary model outages (HTTP 429/503).
 - **Sentence Transformers**: Local `all-MiniLM-L6-v2` embeddings; the model downloads on first use and then runs locally.
 - **FAISS**: Local vector database for fast similarity search.
@@ -64,10 +61,12 @@ Final Answer + Sources (Streamlit UI)
 ```
 research-paper-analyzer/
 │
-├── app.py                  # Streamlit user interface
-├── config.py               # Configuration constants and models
+├── main.py                 # FastAPI backend
+├── config.py               # Environment-based configuration
 ├── pipeline.py             # Agentic RAG coordinator (Retriever -> Analyst -> Critic)
 ├── requirements.txt        # Project dependencies
+├── static/
+│   └── index.html           # FastAPI-served interface
 ├── .env.example            # Environment template
 ├── .gitignore              # Files ignored by git
 ├── LICENSE                 # MIT License
@@ -89,7 +88,7 @@ research-paper-analyzer/
 │   └── prompts.py          # Prompt templates for agents
 │
 └── data/
-    └── uploads/            # Temporary storage for uploaded papers
+    └── uploads/            # Uploaded PDF files
 ```
 
 ---
@@ -118,20 +117,30 @@ GROQ_API_KEY=your_groq_api_key_here
 GROQ_MODEL=openai/gpt-oss-120b
 ```
 
-### 4. Run the Application
+### 4. Run the FastAPI Backend
 ```bash
-streamlit run app.py
+uvicorn main:app --reload
 ```
-Open your browser at `http://localhost:8501`.
+Open `http://localhost:8000` for the web interface or `http://localhost:8000/docs` for interactive API documentation. Run the command from the project root so `python-dotenv` can load the local `.env` file.
+
+## API
+
+- `POST /api/process` — upload a PDF as the `file` multipart field. Returns `document_id`, `filename`, page count, chunk count, and a status message.
+- `POST /api/chat` — analyze a paper. JSON body: `{"document_id": "<id>", "question": "..."}`.
+- `POST /api/summarize` — generate an executive summary. JSON body: `{"document_id": "<id>"}`.
+- `GET /api/health` — returns `{"status": "ok"}` when the service is running.
+
+Chat and summary responses contain `answer`, `sources`, `critic_status`, `critic_feedback`, `revised`, and `initial_answer`. Each source includes its page, chunk ID, text, and retrieval score.
+
+Invalid uploads and requests return an appropriate HTTP error. Chat and summary require `GROQ_API_KEY`; configure it in `.env` for local development or as an environment variable in your host.
 
 ---
 
-## Deployment / Streamlit Secrets
+## Deployment Configuration
 
-The project is deployed on **Streamlit Community Cloud**:
-- **App URL**: [https://research-paper-analyzer7.streamlit.app/](https://research-paper-analyzer7.streamlit.app/)
-- The Groq API key is configured securely in **Streamlit Secrets** (`GROQ_API_KEY = "..."`).
-- Users of the deployed application can immediately upload papers and ask questions without providing their own API key.
+The FastAPI backend reads `GROQ_API_KEY` from the process environment; `python-dotenv` loads it from `.env` for local development. Set `GROQ_API_KEY` as an environment variable in your hosting platform, and do not commit `.env`.
+
+Uploaded PDFs are stored in `data/uploads/`. The indexed vector stores and document IDs are held in the FastAPI process memory, so they are lost when the process restarts. For this version, run a single worker; durable or multi-worker deployment needs shared persistent storage for the indexes.
 
 ---
 
